@@ -11,7 +11,7 @@ Example: `pakku -Syu`.
 4. Build packages.
    - pakku may write errors about unresolved build dependencies and fail.
 
-### Upgrade And Install Case
+### Upgrade and Install Case
 
 Example: `pakku -Syu package`, `package` is available in AUR only.
 
@@ -32,7 +32,7 @@ Example: `pakku -S --build package`, `package` is available in official repos.
 2. Build packages.
    - pakku may write errors about unresolved build dependencies and fail.
 
-### Upgrade And Build Case
+### Upgrade and Build Case
 
 Example: `pakku -Syu --build package`, `package` is available in official repos.
 
