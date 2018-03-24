@@ -13,7 +13,7 @@ Example: `pakku -Syu`.
 
 ### Upgrade and Install Case
 
-Example: `pakku -Syu package`, `package` is available in AUR only.
+Example: `pakku -Syu package`, `package` is not available in official repos.
 
 1. `pacman -Sy` to refresh database.
 2. Check AUR database and resolve dependencies.
