@@ -1,10 +1,12 @@
-On [AUR helpers Arch wiki page](https://wiki.archlinux.org/index.php/AUR_helpers) pakku is marked as having `Partial` implementation of `Native pacman`. That's happened because pakku splits `-Syu` operation to `-Sy` and `-Su`, which is potentially harmful, since this behavior can cause [partial upgrade](https://wiki.archlinux.org/index.php/Partial_upgrade).
+On [AUR helpers Arch wiki page](https://wiki.archlinux.org/index.php/AUR_helpers) pakku is marked as having `Partial` implementation of `Native pacman`. That's happened because pakku splits `-Syu` operation to `-Sy` + _something_ + `-Su`, which is potentially harmful, since this behavior can cause [partial upgrade](https://wiki.archlinux.org/index.php/Partial_upgrade).
 
-The reason of this behavior is that dependency resolution for AUR packages should happen only *after* `--refresh` operation. But `-Syu` can take additional targets: `pakku -Syu package`. I can't just pass `package` to pacman since `package` can be unavailable in repos but available in AUR. In this case I should remove it from a target list and call `--sysupgrade` (`package` will be built from AUR later). But I should check it only *after* `--refresh`, which means I should place AUR targets resolution *before* `--sysupgrade` but *after* `--refresh`, thus splitting `-Syu` to `-Sy` and `-Su`.
+The reason of this behavior is that `-Syu` can take additional targets: `pakku -Syu package`. I can't just pass `package` to pacman since `package` can be unavailable in repos but available in AUR. In this case I should remove it from a target list and pass a new list to pacman (`package` will be built from AUR later).
 
-A simple `-Syu` operation should not be harmful at all. Pacman itself splits `-Syu` internally, which means partial upgrade is possible even on pacman level. Pakku resolves AUR upgrades between `-Sy` and `-Su` without any interrupts and asks from user, which means it will *always* call `-Su` after `-Sy`.
+Since `--sysupgrade` is performed after `--refresh`, I should query AUR for `package` after `--refresh` as well, which means I should place AUR targets resolution __before__ `--sysupgrade` but __after__ `--refresh`, thus splitting `-Syu` to `-Sy` + _AUR query_ + `-Su`.
 
-If additional targets provided, pakku will check their availability in repos and in AUR. If package was found neither in repos nor in AUR, pakku *will* interrupt the operation, printing that target was not found. Pacman works the same way for unresolvable targets.
+A simple `-Syu` operation should not be harmful at all. Pacman itself splits `-Syu` internally, which means partial upgrade is possible even on pacman level. Pakku resolves AUR upgrades between `-Sy` and `-Su` __without any interrupts and asks from user__, which means it will always call `-Su` after `-Sy`.
+
+If additional targets provided, pakku will check their availability in repos and in AUR. If package was found neither in repos nor in AUR, pakku __will interrupt the operation__, printing that target was not found. Pacman works the same way for unresolvable targets.
 
 The following cases should demonstrate pakku's behavior.
 
